@@ -8,7 +8,7 @@ const route=useRoute(),queue=computed(()=>orders.value.filter(o=>o.phase==='Insp
 const id=ref(route.query.id||queue.value[0]?.id),o=computed(()=>lookup.value.get(id.value))
 const record=computed(()=>inspections.value.find(x=>x.id===route.query.record))
 const samples=reactive({}),note=ref(''),qty=ref(1),scheduled=ref(80),runtime=ref(60)
-const specs=computed(()=>p.specs.filter(s=>s.route===o.value?.route&&s.step===o.value?.step&&s.active))
+const specs=computed(()=>p.specs.filter(s=>s.route===o.value?.route&&s.step===o.value?.step&&(o.value?.release?.specifications.includes(s.id)??s.active)))
 const records=computed(()=>p.readings.filter(r=>r.orderId===id.value).map(x=>({...x,spec:p.specs.find(s=>s.id===x.specId)})))
 const last=s=>records.value.find(r=>r.revision===o.value.revision&&r.specId===s.id)
 function sample(s){run(async()=>{

@@ -10,7 +10,7 @@ using static Mes.Domain.PlantEntity;
 namespace Mes.Application;
 
 [Authorize]
-public class PlantAppService(IRepository<WorkOrder,Guid> orders,IRepository<Journal,Guid> logs,
+public partial class PlantAppService(IRepository<ProcessRecord,Guid> records,IRepository<WorkOrder,Guid> orders,IRepository<Journal,Guid> logs,
     IRepository<Master,Guid> masters,IRepository<Slot,Guid> slots,IRepository<Stop,Guid> stops,
     IRepository<Rate,Guid> rates,IRepository<Finding,Guid> findings,IRepository<Specification,Guid> specs,
     IRepository<Reading,Guid> readings):ApplicationService,IPlantAppService
@@ -27,45 +27,28 @@ public class PlantAppService(IRepository<WorkOrder,Guid> orders,IRepository<Jour
         await masters.UpdateAsync(m,true);
     }
 
-    [Authorize("Mes.Plan")]
-    public virtual async Task ScheduleAsync(Dispatch input)
-    {
-        var order=await orders.GetAsync(input.OrderId);
-        Rule(order.Phase is Phase.Draft or Phase.Released,"只能安排草稿或待开工工单。");
-        Rule(order.ConcurrencyStamp==input.Stamp,"工单已变更，请刷新计划。");
-        var cursor=input.Start;
-        Rule(cursor.Kind==DateTimeKind.Utc && cursor.Year is >=2000 and <=2100,"请填写有效排程时间。");
-        var steps=order.Steps();
-        foreach(var code in steps.Skip(order.Step).Select(s=>s.Machine).Distinct().Order())
-            await Touch(await Active("Machine",code));
-        var previous=await slots.GetListAsync(x=>x.OrderId==order.Id);
-        var others=await slots.GetListAsync(x=>x.OrderId!=order.Id||x.Step<order.Step);
-        var downtime=await stops.GetListAsync();
-        for(int i=order.Step;i<steps.Length;i++)
-        {
-            var step=steps[i];
-            await Active("Center",step.Center);
-            var duration=TimeSpan.FromSeconds((long)order.Target*step.Cycle);
-            var occupied=others.Where(x=>x.Machine==step.Machine).Select(x=>(x.Start,x.End))
-                .Concat(downtime.Where(x=>x.Machine==step.Machine).Select(x=>(x.Start,x.End)));
-            cursor=Scheduling.FirstFit(cursor,duration,occupied,input.Automatic);
-            var slot=previous.SingleOrDefault(x=>x.Step==i);
-            var item=slot??new Slot(Tenant,order.Id,i,step.Machine);
-            item.Move(cursor,cursor+duration,Actor);
-            if(slot==null)await slots.InsertAsync(item);else await slots.UpdateAsync(item);
-            cursor=item.End;
-        }
-        order.SetProperty("ScheduleVersion",Guid.NewGuid().ToString());
-        await orders.UpdateAsync(order);
-    }
-
     [Authorize("Mes.Master")]
     public virtual async Task ResourceAsync(Resourcing input)
+    {
+        await AuthorizationService.CheckAsync("Mes.Admin");
+        var request=await Proposal(input);
+        await ApplyResource(input);
+        request.Decide(Actor,new Decision(true,"管理员直接维护"));
+        await records.InsertAsync(request);
+    }
+
+    async Task ApplyResource(Resourcing input)
     {
         var m=await masters.GetAsync(input.Id);
         Rule(m.Kind is "Center" or "Machine" && input.Hours is >0 and <=24,"工作时长须大于 0 且不超过 24 小时。");
         Rule(m.ConcurrencyStamp==input.Stamp,"资源已修改，请重新加载。");
-        if(m.Kind=="Machine")await Active("Center",input.Parent);
+        if(m.Kind=="Machine")
+        {
+            await Active("Center",input.Parent);
+            if(input.Parent!=m.Parent)
+                Rule(!(await masters.GetListAsync(x=>x.Kind=="Route"&&x.Active)).Any(r=>r.Steps().Any(s=>s.Machine==m.Code)),
+                    "设备已绑定有效路线，不能直接切换工作中心。");
+        }
         m.Edit(input.Name,m.Kind=="Center"?"":input.Parent);
         m.SetActive(input.Active);
         m.SetProperty("Resource",JsonSerializer.Serialize(input));
@@ -99,6 +82,33 @@ public class PlantAppService(IRepository<WorkOrder,Guid> orders,IRepository<Jour
         await stops.InsertAsync(new Stop(Tenant,input.Machine,input.Start,input.End,input.Reason,Actor));
     }
     [Authorize("Mes.Quality")]
+    public virtual async Task<Guid> PublishAsync(QualityPlan input)
+    {
+        var route=await Active("Route",input.Route);
+        var version=input.Version.Trim();
+        var number=route.Code+":"+version;
+        Rule(version.Length is >0 and <=48,"请输入有效的检验方案版本。");
+        Rule(!await records.AnyAsync(x=>x.Kind=="Quality"&&x.Number==number),"该版本已经发布。");
+        Rule(route.ConcurrencyStamp==input.Stamp,"工艺或检验依据已变化，请重新加载。");
+        var count=route.Steps().Length;
+        Rule(input.Items.Length is >0 and <=200&&input.Items.All(x=>x.Route==input.Route&&x.Step>=0&&x.Step<count),
+            "检验项必须归属当前路线的有效工序。");
+        Rule(input.Items.Select(x=>(x.Step,x.Item.Trim())).Distinct().Count()==input.Items.Length,"同一工序不能重复指定检验项目。");
+        var next=input.Items.Select(x=>new Specification(Tenant,x.Route,x.Step,x.Item.Trim(),x.Unit,x.Min,x.Max)).ToList();
+        await Touch(route);
+        foreach(var old in await specs.GetListAsync(x=>x.Route==input.Route&&x.Active))
+        {
+            old.Retire();
+            await specs.UpdateAsync(old);
+        }
+        await specs.InsertManyAsync(next);
+        var change=new ProcessRecord(Tenant,"Quality",number,route.Id,Actor,input);
+        change.Decide(Actor,new Decision(true,"发布整套检验项目"));
+        await records.InsertAsync(change);
+        return change.Id;
+    }
+
+    [Authorize("Mes.Quality")]
     public virtual async Task SpecifyAsync(SpecInput input)
     {
         var route=await Active("Route",input.Route);
@@ -111,6 +121,7 @@ public class PlantAppService(IRepository<WorkOrder,Guid> orders,IRepository<Jour
     public virtual async Task RetireAsync(Guid id)
     {
         var spec=await specs.GetAsync(id);
+        await Touch(await Active("Route",spec.Route));
         spec.Retire();
         await specs.UpdateAsync(spec);
     }
@@ -120,7 +131,7 @@ public class PlantAppService(IRepository<WorkOrder,Guid> orders,IRepository<Jour
         var order=await orders.GetAsync(input.OrderId);
         Rule(order.Revision==input.Revision,"工单版本已变更。");
         var spec=await specs.GetAsync(input.SpecId);
-        var result=new Reading(Tenant,order,spec,input.Value,Actor);
+        var result=new Reading(Tenant,order,spec,input.Value,Actor,order.Applies(spec));
         Rule(!await readings.AnyAsync(r=>r.OrderId==order.Id&&r.Revision==order.Revision&&r.SpecId==spec.Id),"该轮次已登记，请对不合格项返工后复检。");
         await readings.InsertAsync(result);
         return result.Pass;
@@ -144,7 +155,9 @@ public class PlantAppService(IRepository<WorkOrder,Guid> orders,IRepository<Jour
             orders=rows.OrderByDescending(o=>o.CreationTime).Select(o=>new{
                 o.Id,o.CreationTime,o.Product,o.Route,o.Step,o.Plan,o.Target,o.Good,o.Defect,o.FirstPass,o.Scrap,o.Revision,
                 phase=o.Phase.ToString(),steps=o.Steps(),stamp=o.ConcurrencyStamp,
-                header=JsonSerializer.Deserialize<OrderHeader>(o.GetProperty<string>("Header")??"null")
+                header=o.Header(),release=o.Released(),
+                settlement=JsonSerializer.Deserialize<MaterialSettlement>(o.GetProperty<string>("Settlement")??"null"),
+                costs=JsonSerializer.Deserialize<OperationCost[]>(o.GetProperty<string>("Costs")??"[]")
             }),
             masters=resources.Select(m=>new{m.Id,m.Name,m.Kind,m.Code,m.Parent,m.Active,stamp=m.ConcurrencyStamp,steps=m.Steps(),
                 resource=JsonSerializer.Deserialize<Resourcing>(m.GetProperty<string>("Resource")??"null")}),

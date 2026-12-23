@@ -32,6 +32,7 @@ public class MesModule : AbpModule
         Configure<Volo.Abp.Timing.AbpClockOptions>(o=>o.Kind=DateTimeKind.Utc);
         Configure<AbpMultiTenancyOptions>(o=>o.IsEnabled=true);
 
+        context.Services.AddSignalR();
         context.Services.AddScoped<IDirectory,DirectoryService>();
         context.Services.AddAuthentication(o=>o.DefaultScheme=o.DefaultAuthenticateScheme=o.DefaultChallengeScheme=o.DefaultForbidScheme="MesCookie")
             .AddCookie("MesCookie",o=>{
@@ -77,6 +78,6 @@ public class MesModule : AbpModule
         });
         app.UseUnitOfWork();
         app.UseAuthorization();
-        app.UseConfiguredEndpoints();
+        app.UseConfiguredEndpoints(endpoints=>endpoints.MapHub<ProductionHub>("/hubs/production",o=>o.CloseOnAuthenticationExpiration=true));
     }
 }

@@ -11,7 +11,7 @@
         <span class="clock">{{ clock }}</span>
         <span class="sep">|</span>
         <span :class="['hub-status', hubConnected ? 'ok' : 'ng']">
-          {{ hubConnected ? '● 15s' : '○ 离线' }}
+          {{ hubConnected ? '● 实时' : online?'○ 15s 轮询':'○ 离线' }}
         </span>
         <el-button size="small" :icon="isFullscreen ? Close : FullScreen" aria-label="切换全屏" circle @click="toggleFullscreen" style="margin-left: 16px;" />
         <el-button size="small" :icon="Back" aria-label="返回" circle @click="$router.back()" style="margin-left: 4px;" />
@@ -117,6 +117,7 @@
 </template>
 
 <script setup lang="ts">
+import {HubConnectionBuilder,HttpTransportType,LogLevel} from '@microsoft/signalr'
 import {RadioTower} from "lucide-vue-next"
 import {ref,computed,reactive,onMounted,onBeforeUnmount} from 'vue'
 import {useRouter} from 'vue-router'
@@ -127,7 +128,7 @@ import {actions,labels,api} from '../../api'
 const t=(key,args={})=>key.replace(/\{(\w+)\}/g,(_,k)=>args[k]??'')
 const router=useRouter()
 const {resources:machines,summary,orders,events:ev,trendFor,reload}=usePlant()
-const clock=ref(time(Date.now())),isFullscreen=ref(false),hubConnected=ref(true)
+const clock=ref(time(Date.now())),isFullscreen=ref(false),hubConnected=ref(false),online=ref(true)
 const toggleFullscreen=()=>isFullscreen.value=!isFullscreen.value
 const events=computed(()=>ev.value.slice(0,15).map(x=>({id:x.id,time:time(x.at).slice(11),tag:actions[x.action],msg:x.workOrderNo+' · '+x.machine+' · '+x.actor,type:'production'})))
 const delayAlerts=computed(()=>orders.value.filter(x=>x.delayDays).sort((a,b)=>b.delayDays-a.delayDays).slice(0,5))
@@ -136,9 +137,20 @@ const trend=computed(()=>trendFor(14)),trendW=520,trendH=160,trendX=i=>i*40
 const trendY=v=>155-v*150/Math.max(1,...trend.value.map(x=>Math.max(x.goodQty,x.defectQty)))
 const points=k=>computed(()=>trend.value.map((x,i)=>trendX(i)+','+trendY(x[k])).join(' '))
 const goodPoints=points('goodQty'),defectPoints=points('defectQty')
-const timer=setInterval(async()=>{clock.value=time(Date.now());try{await reload();hubConnected.value=true}catch{hubConnected.value=false}},15000)
-onBeforeUnmount(()=>clearInterval(timer))
-
+const hub=new HubConnectionBuilder().withUrl('/hubs/production',{transport:HttpTransportType.WebSockets,skipNegotiation:true})
+ .configureLogging(LogLevel.None).withAutomaticReconnect().build()
+async function sync(){
+ clock.value=time(Date.now())
+ try{await reload();online.value=true}catch{online.value=false;hubConnected.value=false}
+}
+let pending
+hub.on('ProductionChanged',()=>{clearTimeout(pending);pending=setTimeout(sync,180)})
+hub.onreconnecting(()=>hubConnected.value=false)
+hub.onreconnected(()=>{hubConnected.value=true;sync()})
+hub.onclose(()=>hubConnected.value=false)
+onMounted(async()=>{try{await hub.start();hubConnected.value=true;await sync()}catch{hubConnected.value=false}})
+const timer=setInterval(sync,15000)
+onBeforeUnmount(()=>{clearInterval(timer);clearTimeout(pending);hub.stop()})
 </script>
 <style scoped>
 .control-tower {

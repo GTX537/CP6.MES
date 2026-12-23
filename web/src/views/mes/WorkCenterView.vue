@@ -85,7 +85,7 @@ function submit(){run(async()=>{
    await api('orders/masters',{kind:'Center',code:f.wgCd,name:f.wgName,parent:'',steps:[]})
    await load();m=p.masters.find(x=>x.kind==='Center'&&x.code===f.wgCd.trim().toUpperCase())
   }
-  await api('plant/resources',{capability:'',source:'',model:'',vendor:'',...m.resource,id:m.id,stamp:m.stamp,parent:'',hours:Number(f.dailyCapacityHours),active:f.enable,name:f.wgName})
+  await api(can('Admin')?'plant/resources':'plant/resource-requests',{capability:'',source:'',model:'',vendor:'',...m.resource,id:m.id,stamp:m.stamp,parent:'',hours:Number(f.dailyCapacityHours),active:f.enable,name:f.wgName})
  }else await api('plant/rates',{id:f.id,stamp:f.stamp,center:f.wgCd,labor:Number(f.laborRate),overhead:Number(f.overheadRate),from:f.validFrom,until:f.validTo||null})
  dialogVisible.value=false;await load()
 })}

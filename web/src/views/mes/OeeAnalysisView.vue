@@ -70,7 +70,7 @@
         <g v-for="(m, mi) in trendMachines" :key="m.machineCd">
           <polyline :points="getLinePoints(m)" fill="none" :stroke="lineColors[mi % lineColors.length]" stroke-width="2" />
           <circle v-for="(p, pi) in m.points" :key="pi"
-            :cx="pointX(pi, m.points.length)" :cy="pointY(p.oee)" r="3"
+            :cx="dateX(p.oeeDate)" :cy="pointY(p.oee)" r="3"
             :fill="lineColors[mi % lineColors.length]">
             <title>{{ formatDate(p.oeeDate) }}: OEE {{ p.oee }}%</title>
           </circle>
@@ -92,7 +92,7 @@
 
     <!-- OEE 一覧表 -->
     <el-card shadow="never" style="margin-top: 12px;">
-      <template #header>{{ t('每日 OEE 明细') }}</template>
+      <template #header>{{ t('每日 OEE 明细') }} <small v-if="report">服务端重算 · {{dateRange?.length?'所选区间':'近 30 天'}} · {{time(report.calculatedAt)}}</small></template>
       <el-table :data="rows" border stripe size="small" max-height="500">
         <el-table-column :label="t('日期')" width="110">
           <template #default="{ row }">{{ formatDate(row.oeeDate) }}</template>
@@ -130,7 +130,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref,computed,reactive,onMounted,onBeforeUnmount} from 'vue'
+import {ref,computed,reactive,onMounted,onBeforeUnmount,watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessageBox} from 'element-plus'
 import {Back,FullScreen,Close,Refresh,Search,Download,RefreshLeft} from '@element-plus/icons-vue'
@@ -142,9 +142,17 @@ const {daily,resources:allMachines,busy,run,reload}=usePlant()
 const machineCd=ref(''),trendDays=ref(14),dateRange=ref([]),recalcing=busy,loading=busy
 const selected=computed(()=>daily.value.filter(x=>!machineCd.value||x.machineCd===machineCd.value))
 const todayOee=computed(()=>selected.value.filter(x=>x.oeeDate===day(Date.now())))
-const rows=computed(()=>selected.value.filter(x=>!dateRange.value?.length||(x.oeeDate>=dateRange.value[0]&&x.oeeDate<=dateRange.value[1])))
+const report=ref()
+watch([machineCd,dateRange],()=>report.value=null)
+const rows=computed(()=>report.value?.rows??selected.value.filter(x=>!dateRange.value?.length||(x.oeeDate>=dateRange.value[0]&&x.oeeDate<=dateRange.value[1])))
 const trendMachines=computed(()=>group(selected.value.filter(x=>recent(x.oeeDate,trendDays.value)),r=>r.machineCd).map(([machineCd,points])=>({machineCd,points:points.reverse()})))
-const loadAll=()=>run(reload),onRecalc=loadAll,loadTrend=()=>{}
+const loadAll=()=>run(async()=>{report.value=null;await reload()}),loadTrend=()=>{}
+function onRecalc(){run(async()=>{
+ const [from,until]=dateRange.value?.length?dateRange.value:[day(Date.now()-29*86400000),day(Date.now())]
+ const machine=machineCd.value
+ const data=await api('plant/oee/recalculate',{from,until,machine})
+ if(machine===machineCd.value&&from===(dateRange.value?.[0]||day(Date.now()-29*86400000))&&until===(dateRange.value?.[1]||day(Date.now())))report.value=data
+})}
 const chartW = 1100
 const chartH = 240
 const paddingTop = 10
@@ -153,12 +161,9 @@ const paddingLeft = 40
 
 const lineColors = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399', '#36CFC9', '#9254DE', '#FA8C16']
 
-const xLabels = computed(() => {
-  if (trendMachines.value.length === 0) return []
-  const first = trendMachines.value[0]
-  if (!first) return []
-  return first.points.map(p => formatDate(p.oeeDate).substring(5))
-})
+const dates=computed(()=>[...new Set(trendMachines.value.flatMap(m=>m.points.map(p=>p.oeeDate)))].sort())
+const xLabels=computed(()=>dates.value.map(d=>String(d).slice(5)))
+const dateX=(value:string)=>pointX(dates.value.indexOf(value),dates.value.length)
 
 function pointX(i: number, total: number) {
   if (total <= 1) return paddingLeft
@@ -169,7 +174,7 @@ function pointY(v: number) {
   return paddingTop + range - (v / 100) * range
 }
 function getLinePoints(m: { points: any[] }) {
-  return m.points.map((p, i) => `${pointX(i, m.points.length)},${pointY(p.oee)}`).join(' ')
+  return m.points.map((p, i) => `${dateX(p.oeeDate)},${pointY(p.oee)}`).join(' ')
 }
 
 function oeeColor(v: number) {

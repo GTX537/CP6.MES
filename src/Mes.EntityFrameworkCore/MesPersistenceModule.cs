@@ -14,6 +14,7 @@ public class MesPersistenceModule : AbpModule
     {
         context.Services.AddAbpDbContext<MesDbContext>(o=>o.AddDefaultRepositories(includeAllEntities:true));
         context.Services.AddAbpDbContext<PlantDbContext>(o=>o.AddDefaultRepositories(includeAllEntities:true));
+        context.Services.AddAbpDbContext<ProcessDbContext>(o=>o.AddDefaultRepositories(includeAllEntities:true));
         Configure<AbpDbContextOptions>(o=>o.UseNpgsql());
     }
 }

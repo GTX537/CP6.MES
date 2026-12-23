@@ -14,6 +14,7 @@ using (var scope = app.ServiceProvider.CreateScope())
     if (db.Database.GetDbConnection().Database != "mes_studio") throw new InvalidOperationException("Only mes_studio is allowed.");
     await db.Database.EnsureCreatedAsync();
     await scope.ServiceProvider.GetRequiredService<PlantDbContext>().BootstrapAsync();
+    await scope.ServiceProvider.GetRequiredService<ProcessDbContext>().BootstrapAsync();
     using var uow=scope.ServiceProvider.GetRequiredService<Volo.Abp.Uow.IUnitOfWorkManager>().Begin(isTransactional:true);
     await scope.ServiceProvider.GetRequiredService<DirectoryService>().Init(Environment.GetEnvironmentVariable("MES_BOOTSTRAP"));
     await uow.CompleteAsync();

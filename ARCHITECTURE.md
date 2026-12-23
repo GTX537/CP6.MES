@@ -10,7 +10,7 @@ CP6 基线 3d500cf 的 WorkOrder 和 ProductionExecutionDecisionV1 提供了工�
 | Mes.Domain | WorkOrder.cs 保护数量与状态，Scheduling.cs 处理排程，Journal.cs 定义履历 |
 | Mes.Application.Contracts | Orders.cs、Plant.cs、Access.cs 描述边界，Permissions.cs 定义授权 |
 | Mes.Application | OrdersAppService 与 PlantAppService 组织用例、调用聚合及仓储 |
-| Mes.EntityFrameworkCore | MesDbContext、PlantDbContext 映射与索引，DirectoryService 管理身份资料 |
+| Mes.EntityFrameworkCore | MesDbContext、PlantDbContext、ProcessDbContext 映射与索引，DirectoryService 管理身份资料 |
 | Mes.HttpApi | Access、Orders、Plant 三个显式控制器 |
 | Mes.HttpApi.Client | MesClient 提供 .NET 工单调用代理，每个实例独立登录，地址配置 RemoteServices:Mes:BaseUrl |
 | Mes.HttpApi.Host | Program.cs 组合模块，配置 Autofac、Cookie、租户、Swagger 和静态资源 |
@@ -82,3 +82,13 @@ stateDiagram-v2
 客户端传预期版本，聚合拒绝陈旧请求。两个事务都先通过内存校验时，EF 仍按 Revision 及并发标记条件更新。ABP 工作单元内用本地事件写成功履历。异常导致事务回滚。版本冲突后人工核对，不自动重放。设备断线重试场景还需来源流水唯一键与首次回执。外部库存和财务集成应增加 Outbox、消费端去重、异常补偿及对账。
 
 GET /api/orders/board 按租户统计工单状态、终态良品及累计报废，按设备汇总已放行工序。设 S 为计划秒数之和，R 为运行秒数之和，I 为各工序投入量乘单件标准秒数之和，Q 为各工序一次合格量乘单件标准秒数之和。时间开动率 R/S，性能开动率 I/R，按标准工时加权的一次合格率 Q/I，OEE 为 Q/S。计划 80 分钟、运行 60 分钟、100 件、节拍 30 秒、一次合格 98 件时，OEE 为 61.25%。看板累计所有已放行记录，单单示例和看板可能不同。工时手工填报，没有按自然班次去重，不能直接当作设备联网实测。
+
+
+## 新增业务边界
+
+- `ProcessDbContext` 的 ProcessRecords 按租户、类型、业务编号唯一。原请求和处理结果分别保存，受 ABP 并发标记保护。销售订单采用原单号重放，工单动作可附加 CommandId，同一用户、同一工单、同一载荷才能返回既有成功结果。不同操作不得共用编号。并发首次插入仍可能发生数据库唯一约束冲突，遇到不确定回执时须查原单再重试。
+- `IntakeAppService` 接收试制区间和销售订单。转换时复核本地路线版本。工单草稿可换绑同中心设备。清空旧排程后需重新排产。已指定加工能力时，换绑要求相同的能力文本。放行成本以中国标准时间当天的中心费率和实际运行分钟快照计算，无费率时保留未定价状态。
+- `ReleaseRules` 生成下达依据。下达前检查启用状态和设备归属，工艺、资源版本、材料及检验项随单保存。测量和放行引用同一套项目。规格的上下限不可就地覆盖，发布新方案会停用上一组并插入新项目。
+- `Arrangements` 统一单工单与批量排程。按所选工单顺序，逐工序查找最早连续可用时段。应用预览时通过设备并发标记串行化写入，重新排算并逐行核对，差异触发工作单元回滚。未对多班日历、交接损耗和全局最优做保证。
+- `LotPosition` 使用履历还原某一工单和批次的预留、线边量、净耗。入库加总减去全部预留和净耗后为可预留量，线边量是预留子集。库存动作先更新物料并发标记，再校验批次余额。只对启用库存管理的物料行生效。该实现按需重放履历，大库需要按批次投影、索引及定期对账。
+- `ProductionUpdates` 只在事务成功提交后通知当前租户的 SignalR 组，事件不含工单数据。浏览器重新请求受授权保护的快照。当前宿主为单实例，跨实例通知尚未配置。

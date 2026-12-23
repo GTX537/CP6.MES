@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Volo.Abp;
+using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities.Auditing;
 using Volo.Abp.MultiTenancy;
 
@@ -34,13 +35,33 @@ public class WorkOrder : AuditedAggregateRoot<Guid>, IMultiTenant
         Record(new("Create",0),actor,Steps()[0]);
     }
     public Operation[] Steps()=>JsonSerializer.Deserialize<Operation[]>(Snapshot)!;
+    public void Reassign(int index,Master machine,string reason,string actor)
+    {
+        var steps=Steps();
+        Must(Phase==Phase.Draft&&index>=0&&index<steps.Length,"仅允许为草稿工序更换设备。");
+        var prior=steps[index];
+        Must(machine.TenantId==TenantId&&machine.Kind=="Machine"&&machine.Active&&machine.Parent==prior.Center&&machine.Code!=prior.Machine,"请选择同一工作中心的其他有效设备。");
+        Must(!string.IsNullOrWhiteSpace(reason)&&reason.Length<=120,"请填写换绑原因，最多 120 字。");
+        if(this.GetProperty<string>("OriginalRouting")==null)this.SetProperty("OriginalRouting",Snapshot);
+        steps[index]=prior with { Machine=machine.Code };
+        Snapshot=JsonSerializer.Serialize(steps);
+        var change=new Change("Rebind",Revision,Note:$"{prior.Machine} → {machine.Code} · {reason}");
+        AddLocalEvent(new OrderChanged(Id,TenantId!.Value,++Revision,change,actor,index,machine.Code,prior.Cycle,FirstPass,Target));
+    }
+
     public void Execute(Change c,string actor)
     {
         if(c.Revision!=Revision)throw new UserFriendlyException("版本已更新，请刷新核对。",code:MesErrors.Conflict);
         Must(c.Note?.Length<=200 && c.Lot?.Length<=64,"备注最多 200 字，批次最多 64 字。");
         Must(c.Action is "Report" or "Repair" or "Flag" || (c.Good==0 && c.Defect==0),"该操作不能传入产量。");
-        Must(c.Action=="Consume" || (c.Qty==0 && string.IsNullOrEmpty(c.Material)&&string.IsNullOrEmpty(c.Lot)),"仅领用时填写物料与批次。");
+        Must(c.Action is "Consume" or "Return" or "Reserve" or "Stage" or "Unreserve" or "Unstage" || (c.Qty==0 && string.IsNullOrEmpty(c.Material)&&string.IsNullOrEmpty(c.Lot)),"仅领用时填写物料与批次。");
         Must(c.Action=="Approve" || (c.Runtime==0 && c.Scheduled==0),"仅放行时填写工时。");
+        Must(!c.Cumulative||c.Action=="Report","仅报工支持累计数量。");
+        if(c.Cumulative)
+        {
+            Must(c.Good>=Good&&c.Defect>=Defect,"累计读数不能回退。");
+            c=c with{Good=c.Good-Good,Defect=c.Defect-Defect};
+        }
         var steps=Steps();
         var op=steps[Step];
         switch(Phase,c.Action)
@@ -51,6 +72,9 @@ public class WorkOrder : AuditedAggregateRoot<Guid>, IMultiTenant
             case (Phase.Running,"Pause"):
                 Must(!string.IsNullOrWhiteSpace(c.Note),"请输入停机原因。");Phase=Phase.Paused;break;
             case (Phase.Paused,"Resume"): Phase=Phase.Running;break;
+            case (Phase.Released or Phase.Running,"Reserve" or "Stage"):
+            case (Phase.Released or Phase.Running or Phase.Paused or Phase.Completed,"Unreserve" or "Unstage"):
+            case (Phase.Running,"Return"):
             case (Phase.Running,"Consume"):
                 Must(!string.IsNullOrWhiteSpace(c.Lot)&&c.Qty is >0 and <=1000000 && decimal.Round(c.Qty,3)==c.Qty,"批次必填，领用量为正数，最多三位小数。");break;
             case (Phase.Running,"Report"):

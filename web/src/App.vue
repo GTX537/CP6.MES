@@ -47,7 +47,7 @@ watch(()=>route.fullPath,()=>{error.value='';guard();if(me.value&&!busy.value)re
 
 import Brand from './Brand.vue'
 import {LayoutDashboard,MonitorPlay,ChartColumnIncreasing,Gauge,ClipboardList,FilePlus2,CalendarRange,Factory,History,ScanLine,ClipboardCheck,ShieldAlert,Ruler,Cpu,Building2,Coins,Settings2,Workflow,Cable,Network,Database,Users,Building,PanelLeft,ChevronRight,ChevronDown,RefreshCw,BookOpen,LogOut,Menu,X,ArrowRight,LockKeyhole,UserRound,Eye,EyeOff,Search} from 'lucide-vue-next'
-const icons=[LayoutDashboard,MonitorPlay,ChartColumnIncreasing,Gauge,ClipboardList,FilePlus2,CalendarRange,Factory,History,ScanLine,ClipboardCheck,ShieldAlert,Ruler,Cpu,Building2,Coins,Settings2,Workflow,Cable,Network,Database,Users,Building]
+const icons=[LayoutDashboard,MonitorPlay,ChartColumnIncreasing,Gauge,FilePlus2,ClipboardList,FilePlus2,Database,CalendarRange,Factory,History,ClipboardCheck,ScanLine,ClipboardCheck,ShieldAlert,Ruler,Cpu,Building2,Coins,Settings2,Workflow,Cable,Network,Database,Users,Building]
 const iconMap=Object.fromEntries(sections.flatMap(x=>x[1]).map(([key],i)=>[key,icons[i]]))
 const hidden=reactive({}),updated=ref(new Date()),show=ref(false),search=ref('')
 const links=computed(()=>nav.value.map(([g,rs])=>[g,rs.filter(([k,l])=>!search.value||l.includes(search.value)||k.includes(search.value))]).filter(x=>x[1].length))

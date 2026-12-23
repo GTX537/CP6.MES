@@ -36,3 +36,31 @@ public class Rules
         Assert.Throws<UserFriendlyException>(()=>rate.Set(1,0,new(2026,1,1),new(2025,1,1)));
     }
 }
+
+public class MaterialAndReportRules
+{
+    [Fact]
+    public void LineSideIsAlreadyReserved()
+    {
+        var position=new LotPosition(10,6,0);
+        position.Validate(new("Stage",1,Qty:4),0,0);
+        Assert.Throws<UserFriendlyException>(()=>position.Validate(new("Stage",1,Qty:5),0,0));
+        Assert.Throws<UserFriendlyException>(()=>position.Validate(new("Unreserve",1,Qty:5),0,0));
+        Assert.Throws<UserFriendlyException>(()=>position.Validate(new("Consume",1,Qty:7),0,0));
+    }
+
+    [Fact]
+    public void MeterValuesMustAdvanceAndNeverCountTwice()
+    {
+        var tenant=Guid.NewGuid();
+        var route=new Master(tenant,"Route","R","车削","P",[new("车","C","M",10)]);
+        var o=new WorkOrder(tenant,"轴",route,100,"a");
+        o.Execute(new("Release",1),"a");
+        o.Execute(new("Start",2),"a");
+        o.Execute(new("Report",3,20,1,"外观"),"a");
+        Assert.Throws<UserFriendlyException>(()=>o.Execute(new("Report",4,19,1,Cumulative:true),"a"));
+        Assert.Throws<UserFriendlyException>(()=>o.Execute(new("Report",4,20,1,Cumulative:true),"a"));
+        o.Execute(new("Report",4,99,1,Cumulative:true),"a");
+        Assert.Equal((99,1,99),(o.Good,o.Defect,o.FirstPass));
+    }
+}

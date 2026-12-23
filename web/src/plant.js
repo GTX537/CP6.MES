@@ -35,7 +35,7 @@ export function usePlant(){
    return {...x,processCd:o.steps[x.step].name,productCd:o.productCd,productName:o.productName,workOrderNo:o.workOrderNo}
  }))
  const results=computed(()=>events.value.map(x=>({...x,resultNo:'PR-'+x.id.slice(-8),processName:x.processCd,operatorCd:x.actor,operatorName:x.actor,resultType:x.action,machineCd:x.machine,goodQty:x.good,defectQty:x.defect,
-   actualLossRate:percent(x.defect,x.good+x.defect),defectReasonCd:x.defect?x.note:'',suspendReasonCd:x.action==='Pause'?x.note:'',resultNote:x.action==='Consume'?[x.material,x.lot,x.qty].join(' · '):x.note,createDate:time(x.at),actualStartTime:time(x.at),actualEndTime:time(x.at)})))
+   actualLossRate:percent(x.defect,x.good+x.defect),defectReasonCd:x.defect?x.note:'',suspendReasonCd:x.action==='Pause'?x.note:'',resultNote:['Consume','Return'].includes(x.action)?[x.material,x.lot,x.qty].join(' · '):x.note,createDate:time(x.at),actualStartTime:time(x.at),actualEndTime:time(x.at)})))
  const inspections=computed(()=>events.value.filter(x=>['Flag','Reject','Approve'].includes(x.action)).map(x=>{
    const sampled=p.readings.filter(y=>y.orderId===x.orderId&&y.revision===x.revision-1)
    const passed=sampled.filter(s=>s.pass).length

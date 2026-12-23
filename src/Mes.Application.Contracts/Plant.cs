@@ -11,12 +11,37 @@ public interface IPlantAppService:IApplicationService
 {
     Task<object> SnapshotAsync();
     Task ScheduleAsync(Dispatch input);
+    Task<OeeReport> RecalculateAsync(OeeQuery input);
+    Task ReceiveAsync(StockReceipt input);
+    Task<List<StockPosition>> GetStockAsync();
+    Task<Guid> PreviewAsync(BatchInput input);
+    Task DecideAsync(Guid id,Decision input);
+    Task<Guid> ProposeAsync(Resourcing input);
+    Task<Guid> ReturnAsync(ReturnApplication input);
+    Task InspectReturnAsync(Guid id,ReturnInspection input);
+    Task<List<ProcessView>> GetProcessesAsync(string kind);
     Task ResourceAsync(Resourcing input);
     Task RateAsync(RateInput input);
     Task DeleteRateAsync(Guid id,string stamp);
     Task HaltAsync(StopInput input);
     Task SpecifyAsync(SpecInput input);
+    Task<Guid> PublishAsync(QualityPlan input);
     Task RetireAsync(Guid id);
     Task<bool> InspectAsync(SampleInput input);
     Task ResolveAsync(Problem input);
 }
+
+public record BatchInput(Dispatch[] Orders);
+public record Placement(Guid OrderId,int Step,string Machine,DateTime Start,DateTime End,DateTime? BeforeStart,DateTime? BeforeEnd);
+public record Arrangement(BatchInput Input,Placement[] Rows);
+public record Decision(bool Approve,string Reason);
+public record ReturnApplication(string Number,Guid OrderId,int Quantity,string Reason);
+public record ReturnInspection(int Passed,int Rejected,string Disposition,string Note);
+public record ProcessView(Guid Id,Guid Subject,string Number,string State,string Actor,DateTime At,string? Reviewer,DateTime? Reviewed,object Input,object? Result);
+public record QualityPlan(string Route,string Version,string Stamp,SpecInput[] Items);
+public record StockReceipt(string Reference,string Code,string Lot,decimal Qty);
+public record StockPosition(string Code,string Lot,decimal Received,decimal Reserved,decimal LineSide,decimal Consumed,decimal Available);
+public record OeeQuery(DateOnly From,DateOnly Until,string? Machine=null);
+public record DailyOee(DateOnly OeeDate,string MachineCd,string? MachineName,long PlannedRunMinutes,long ActualRunMinutes,
+    long DowntimeMinutes,long GoodQty,long DefectQty,decimal Availability,decimal Performance,decimal Quality,decimal Oee);
+public record OeeReport(DateTime CalculatedAt,DailyOee[] Rows);

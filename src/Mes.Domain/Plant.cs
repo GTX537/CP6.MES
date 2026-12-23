@@ -127,9 +127,9 @@ public class Reading:PlantEntity
     public bool Pass {get;private set;}
     public string Inspector {get;private set;}="";
     protected Reading(){}
-    public Reading(Guid tenant,WorkOrder order,Specification spec,decimal value,string actor):base(tenant)
+    public Reading(Guid tenant,WorkOrder order,Specification spec,decimal value,string actor,bool? applicable=null):base(tenant)
     {
-        Rule(order.Phase==Phase.Inspection && spec.Active && spec.Route==order.Route && spec.Step==order.Step,"当前工序不能使用此检验规格。");
+        Rule(order.Phase==Phase.Inspection && (applicable??spec.Active) && spec.Route==order.Route && spec.Step==order.Step,"当前工序不能使用此检验规格。");
         (OrderId,SpecId,Step,Revision,Value,Inspector)=(order.Id,spec.Id,order.Step,order.Revision,value,actor);
         Pass=value>=spec.Min&&value<=spec.Max;
     }

@@ -18,3 +18,14 @@ public class OrdersController(IOrdersAppService service): ControllerBase
     [HttpPost("{id:guid}/actions")] public Task Execute(Guid id,Change input)=>service.ExecuteAsync(id,input);
     [HttpGet("board")] public Task<object> Board()=>service.GetBoardAsync();
 }
+
+[ApiController,Authorize,Route("api/intake")]
+public class IntakeController(IIntakeAppService service):ControllerBase
+{
+    [HttpPost("expand-from-order")] public Task<SalesAllocation[]> Expand(SalesIntake input)=>service.ExpandAsync(input);
+    [HttpPost("execution-intents")] public Task<Guid> Register(ExecutionIntent input)=>service.RegisterAsync(input);
+    [HttpPost("execution-intents/{id:guid}")] public Task<IntentResult> Adopt(Guid id,Decision input)=>service.AdoptAsync(id,input);
+    [HttpGet("{id:guid}/release")] public Task<ReleaseCheck> Check(Guid id)=>service.CheckReleaseAsync(id);
+    [HttpPost("{id:guid}/rebind")] public Task Reassign(Guid id,Reassignment input)=>service.ReassignAsync(id,input);
+    [HttpPost("{id:guid}/material-closure")] public Task Settle(Guid id,MaterialClosure input)=>service.SettleAsync(id,input);
+}

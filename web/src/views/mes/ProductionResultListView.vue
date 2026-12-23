@@ -125,8 +125,8 @@ const formatDate=v=>v?.slice(0,10)||'—',formatDateTime=v=>v||'—'
 const search=()=>run(reload),reset=()=>{for(const k of Object.keys(query))delete query[k];Object.assign(query,{statuses:[],pageIndex:1,pageSize:10})},resetQuery=reset
 const exportCsv=()=>csv('MES记录',filtered.value)
 const onCreate=()=>router.push('/mes/work-order'),goNew=()=>router.push('/mes/quality-inspection')
-const goDetail=r=>router.push(r.inspectionNo?'/mes/quality-inspection?id='+r.orderId+'&record='+r.id:'/mes/work-order?id='+r.id)
-const goResult=r=>router.push('/mes/production-result?id='+r.id)
+const goDetail=r=>router.push(r.inspectionNo?'/mes/quality-inspection?id='+r.orderId+'&record='+r.id:'/mes/work-order?id='+r.orderId)
+const goResult=r=>router.push('/mes/production-result?id='+r.orderId)
 async function onDelete(r){
  if(await ElMessageBox.confirm('取消草稿 '+r.workOrderNo+'？','确认').catch(()=>false)) run(async()=>{await api('orders/'+r.id+'/actions',{action:'Cancel',revision:r.revision});await reload()})
 }
