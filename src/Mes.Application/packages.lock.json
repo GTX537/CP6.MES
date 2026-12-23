@@ -1,0 +1,476 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Volo.Abp.Ddd.Application": {
+        "type": "Direct",
+        "requested": "[10.3.0, )",
+        "resolved": "10.3.0",
+        "contentHash": "zS9VqSJxARnvI41B5lvjNnMNSSz9UjENcyjvdWtCX3oNMl62thU4XyvBUSN8ECwpxJWfQ1Uj2VUZRsCeXPtYpQ==",
+        "dependencies": {
+          "Volo.Abp.Authorization": "10.3.0",
+          "Volo.Abp.Ddd.Application.Contracts": "10.3.0",
+          "Volo.Abp.Ddd.Domain": "10.3.0",
+          "Volo.Abp.Features": "10.3.0",
+          "Volo.Abp.GlobalFeatures": "10.3.0",
+          "Volo.Abp.Http.Abstractions": "10.3.0",
+          "Volo.Abp.Localization": "10.3.0",
+          "Volo.Abp.ObjectMapping": "10.3.0",
+          "Volo.Abp.Security": "10.3.0",
+          "Volo.Abp.Settings": "10.3.0",
+          "Volo.Abp.Validation": "10.3.0"
+        }
+      },
+      "JetBrains.Annotations": {
+        "type": "Transitive",
+        "resolved": "2025.2.2",
+        "contentHash": "0X56ZRizuHdrnPpgXjWV7f2tQO1FlQg5O1967OGKnI/4ZRNOK642J8L7brM1nYvrxTTU5TP1yRyXLRLaXLPQ8A=="
+      },
+      "Microsoft.Bcl.AsyncInterfaces": {
+        "type": "Transitive",
+        "resolved": "10.0.4",
+        "contentHash": "2JmoSZ1wDf1/TUyTtLTXeicXCnWxXkeStGnzRRmAw+5CBIGhg6q9ieJXu4FjeLzawSGd5PMhcropNa3lPJDaKA=="
+      },
+      "Microsoft.Extensions.Caching.Hybrid": {
+        "type": "Transitive",
+        "resolved": "9.9.0",
+        "contentHash": "gvfwqjdBhmWvWcfYx5WfACT1vHB0V+bEhyR4v07NWno1up6kBgBVR63tpLunbFwqQLg/mkKLoJUge5KK0mRrvg=="
+      },
+      "Microsoft.Extensions.FileProviders.Embedded": {
+        "type": "Transitive",
+        "resolved": "10.0.2",
+        "contentHash": "KgfcpgdcDdxuwBp1q/KpBHaT0MpPdu5vmQ6hNTiiwg5pKFQBINSF7muRFsf3A0MRey9RZ1AuS0OTHKKq+uv+nQ=="
+      },
+      "Nito.AsyncEx.Context": {
+        "type": "Transitive",
+        "resolved": "5.1.2",
+        "contentHash": "rMwL7Nj3oNyvFu/jxUzQ/YBobEkM2RQHe+5mpCDRyq6mfD7vCj7Z3rjB6XgpM6Mqcx1CA2xGv0ascU/2Xk8IIg==",
+        "dependencies": {
+          "Nito.AsyncEx.Tasks": "5.1.2"
+        }
+      },
+      "Nito.AsyncEx.Tasks": {
+        "type": "Transitive",
+        "resolved": "5.1.2",
+        "contentHash": "jEkCfR2/M26OK/U4G7SEN063EU/F4LiVA06TtpZILMdX/quIHCg+wn31Zerl2LC+u1cyFancjTY3cNAr2/89PA==",
+        "dependencies": {
+          "Nito.Disposables": "2.2.1"
+        }
+      },
+      "Nito.Disposables": {
+        "type": "Transitive",
+        "resolved": "2.2.1",
+        "contentHash": "6sZ5uynQeAE9dPWBQGKebNmxbY4xsvcc5VplB5WkYEESUS7oy4AwnFp0FhqxTSKm/PaFrFqLrYr696CYN8cugg=="
+      },
+      "System.CodeDom": {
+        "type": "Transitive",
+        "resolved": "10.0.2",
+        "contentHash": "eih1MnL4tnSjHUhzae0dmpu50Sm0s54faHZc8yhzYfmubAubkBIIulYYN28fasD1m41mhl6Cenhs9/F0aLv3FA=="
+      },
+      "System.Linq.Dynamic.Core": {
+        "type": "Transitive",
+        "resolved": "1.6.7",
+        "contentHash": "lH+YgtovXbxD6JImHl2VXUtXRUvN8BMEZB2ReZNvS+J5GnGGZV9ivxslQ2nJWmKlBjFTReAKsevnQKE4yLP2pA=="
+      },
+      "System.Management": {
+        "type": "Transitive",
+        "resolved": "10.0.2",
+        "contentHash": "eFftuy3i844lVKCb4lJvvjKfcvPVcW8KrAdSaIOcRL42/Fisj46hwUs8Bky+4avzMe5Snm5t7aSayOI1mybYXg==",
+        "dependencies": {
+          "System.CodeDom": "10.0.2"
+        }
+      },
+      "TimeZoneConverter": {
+        "type": "Transitive",
+        "resolved": "7.2.0",
+        "contentHash": "4Poqu79dTmacVETqUJ53g3x4U21V/cmWPSlehdsVE4Q00akavvlRq+SRjcg/CmfO9ibOCjRl6TeUV7hkC5RC4w=="
+      },
+      "Volo.Abp.Auditing": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "86maBrSFvmhqgqYOH/d16EQJ6zCl6ouGPTH4S47NVhvlGQ1slb+qU9cJgZ4PDU+To31f9ZVJRBuUE3RkzNXNBw==",
+        "dependencies": {
+          "Volo.Abp.Auditing.Contracts": "10.3.0",
+          "Volo.Abp.Data": "10.3.0",
+          "Volo.Abp.Json": "10.3.0",
+          "Volo.Abp.MultiTenancy": "10.3.0",
+          "Volo.Abp.Security": "10.3.0",
+          "Volo.Abp.Threading": "10.3.0",
+          "Volo.Abp.Timing": "10.3.0"
+        }
+      },
+      "Volo.Abp.Auditing.Contracts": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "VJIKk99bqVyK3a4RqY4YOJ/L0X1BMzQc4Xq6QVbnghXg0Bfp4tJlbFIvuQkHtQtGi7+vvfdDIT7sZVbxjHYVSA==",
+        "dependencies": {
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "Volo.Abp.Authorization": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "+Vb6QgTglwkI0YvRMdYOrMaXsZAxl+t5WWRjjwGCK72DWlmcB9R5QcxBE2VOumEHS0jY2Xnec1al1qQrR/XbpQ==",
+        "dependencies": {
+          "Volo.Abp.Authorization.Abstractions": "10.3.0",
+          "Volo.Abp.Localization": "10.3.0",
+          "Volo.Abp.MultiTenancy": "10.3.0",
+          "Volo.Abp.Security": "10.3.0"
+        }
+      },
+      "Volo.Abp.Authorization.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "pr04/7Q8+ncSHLf1kXBAONeOQslezlKe9OthVZLfiGs37Q5orNxbXySmcXY7PSn3vpCapliuKmWtzR4YWrTapA==",
+        "dependencies": {
+          "Volo.Abp.MultiTenancy.Abstractions": "10.3.0"
+        }
+      },
+      "Volo.Abp.BackgroundWorkers": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "TB7/oBxr/bybfKSr8EZruwf8gJX2Nfr5slvDDRu2sbiST282wfL2ShrgniQttgaE84681c4qGNZNAWz1ehIKuQ==",
+        "dependencies": {
+          "Volo.Abp.Data": "10.3.0",
+          "Volo.Abp.Threading": "10.3.0"
+        }
+      },
+      "Volo.Abp.Caching": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "v30NiaweBGbW75HtckKwmcdTEfIhMxXpLjbT62S9WLGVj63hTUP3tjhA4Y5HfcexdSqMl2bYp759jxdBaaXhqw==",
+        "dependencies": {
+          "Microsoft.Extensions.Caching.Hybrid": "9.9.0",
+          "Volo.Abp.Json": "10.3.0",
+          "Volo.Abp.MultiTenancy": "10.3.0",
+          "Volo.Abp.Serialization": "10.3.0",
+          "Volo.Abp.Threading": "10.3.0"
+        }
+      },
+      "Volo.Abp.Core": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "yTiHjKyGeAvGM4T8K8QD2Dpjn+IK8WgrL4vGjf9QG7zlvG2EkqAbN5Qe6As5LTVlM4W+EO0ElMK8sJesKyWHBQ==",
+        "dependencies": {
+          "JetBrains.Annotations": "2025.2.2",
+          "Nito.AsyncEx.Context": "5.1.2",
+          "System.Linq.Dynamic.Core": "1.6.7",
+          "System.Management": "10.0.2"
+        }
+      },
+      "Volo.Abp.Data": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "fLmz/nBVGeQDG20/ywJNDG2ojWxfIaLY6BqwW9+3R2fhil+yagADdqnTiDSQafj9HNVQLNW9yIQSGx/xn8ldmQ==",
+        "dependencies": {
+          "Volo.Abp.EventBus.Abstractions": "10.3.0",
+          "Volo.Abp.ObjectExtending": "10.3.0",
+          "Volo.Abp.Uow": "10.3.0"
+        }
+      },
+      "Volo.Abp.Ddd.Application.Contracts": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "c04s/7pK4tTHloy00jqo9VBdJKHdR2/q+4Yu1+/va27Ndjj4aqnJDG1qeQDpWolIkw+g7xNMEMrIt3ICDaNnGw==",
+        "dependencies": {
+          "Volo.Abp.Auditing.Contracts": "10.3.0",
+          "Volo.Abp.Data": "10.3.0",
+          "Volo.Abp.Localization": "10.3.0"
+        }
+      },
+      "Volo.Abp.Ddd.Domain": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "cG1lt4ENnK+AdGX/SMeAAoOLTNOx0duWg6BNBMOMqcWPCkXl8Bm20i2JIyj39Vht4GKazh2GMHW1TGwOv+Jviw==",
+        "dependencies": {
+          "Volo.Abp.Auditing": "10.3.0",
+          "Volo.Abp.Caching": "10.3.0",
+          "Volo.Abp.Data": "10.3.0",
+          "Volo.Abp.Ddd.Domain.Shared": "10.3.0",
+          "Volo.Abp.EventBus": "10.3.0",
+          "Volo.Abp.ExceptionHandling": "10.3.0",
+          "Volo.Abp.Guids": "10.3.0",
+          "Volo.Abp.ObjectMapping": "10.3.0",
+          "Volo.Abp.Specifications": "10.3.0",
+          "Volo.Abp.Timing": "10.3.0"
+        }
+      },
+      "Volo.Abp.Ddd.Domain.Shared": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "1+Zsl+O4p/XsOf1I8pCXFMDOSvku2oFBsBa4vTtuA9ivnkdddInRalGxYYwPmUxUTGRBUMhQ8OR1cOGOfSTmgg==",
+        "dependencies": {
+          "Volo.Abp.EventBus.Abstractions": "10.3.0",
+          "Volo.Abp.MultiTenancy.Abstractions": "10.3.0"
+        }
+      },
+      "Volo.Abp.DistributedLocking.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "2OsY2he5jMi1ZkGL1lMRk24QS/5AvwWACaSHL8BSm9qeFa9Bp3fpdT3tpz+TgKQYc5EcFQbpJ9fPPBiktgC2qQ==",
+        "dependencies": {
+          "Microsoft.Bcl.AsyncInterfaces": "10.0.4",
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "Volo.Abp.EventBus": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "4y1FCOrawjfWdZPMiAi7GG1QXOnQssAha66GgTEZLuxiO/zf16ngoI4z7OLbbf37IxfNi200PbDb98YjkmJCyQ==",
+        "dependencies": {
+          "Volo.Abp.BackgroundWorkers": "10.3.0",
+          "Volo.Abp.DistributedLocking.Abstractions": "10.3.0",
+          "Volo.Abp.EventBus.Abstractions": "10.3.0",
+          "Volo.Abp.Guids": "10.3.0",
+          "Volo.Abp.Json": "10.3.0",
+          "Volo.Abp.MultiTenancy": "10.3.0"
+        }
+      },
+      "Volo.Abp.EventBus.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "YAbg+Zj0+hCthoMKj2HonITUZwMudq199DvxGxrK52czKdMDA+xJhfbzrBRBkd3skIgcb1hlJwbgJbX2VGAvlw==",
+        "dependencies": {
+          "Volo.Abp.ObjectExtending": "10.3.0"
+        }
+      },
+      "Volo.Abp.ExceptionHandling": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "R0XDSBQ2+VxZ1vCI90kYq3v4UljlZztPBTPvEz8WabI/kZq3Nnq2rrMTVSPXoGTdhBkFeKMONtnoo9p+Me1k1w==",
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Embedded": "10.0.2",
+          "Volo.Abp.Data": "10.3.0",
+          "Volo.Abp.Localization": "10.3.0"
+        }
+      },
+      "Volo.Abp.Features": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "jgp2bx3Ll0F1P9+Dq7uEIaeStdep8A6FrIZ39o7impxnrChgS9ZHgaL7kWa4YMQAS9z0EBYAdoaGXdhqKD1C8Q==",
+        "dependencies": {
+          "Volo.Abp.Authorization.Abstractions": "10.3.0",
+          "Volo.Abp.Localization": "10.3.0",
+          "Volo.Abp.MultiTenancy": "10.3.0",
+          "Volo.Abp.Validation": "10.3.0"
+        }
+      },
+      "Volo.Abp.GlobalFeatures": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "2d7mCv2AIhV+XBzHNdhtcsUNj2fRhzKjmy6ZX26zf+JTptY+9sPlpQKlIxDfWXmSqLkl0MB2D2y32O9kAOjKOg==",
+        "dependencies": {
+          "Volo.Abp.Authorization.Abstractions": "10.3.0",
+          "Volo.Abp.Localization": "10.3.0",
+          "Volo.Abp.VirtualFileSystem": "10.3.0"
+        }
+      },
+      "Volo.Abp.Guids": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "bFDe0HaA2Dn6U/rBXO1qjn5SW/9gJ3WWS16GlVRdCs51ZSTOD9mSMO7GcBUwK+5c5gYq5zyTtJNQ43TrPCehCQ==",
+        "dependencies": {
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "Volo.Abp.Http.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "xUN8HKyNMs1pJqQVTWJiO7yDvgqI++4ziIsI5DC18c9xRB95+X0AjiJWM5fjCXU3JQOaUvih7RFkY/AcX1Y5pQ==",
+        "dependencies": {
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "Volo.Abp.Json": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "+VmfOWQ7fHkwlijiH//c1lfy6c8AW7xCZnMjerM1f7i75zkpNQ6CRdYcowYnZ1X8yP2wKcZ1YUaMqTwb4AGw8g==",
+        "dependencies": {
+          "Volo.Abp.Json.SystemTextJson": "10.3.0"
+        }
+      },
+      "Volo.Abp.Json.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "D+gVHWR5nhBU9th99qZ/I9E+pfOG4wlOsa/zHnykjEX36e8IVkaxQ4J/Zv0h0dfLqQ5KBsUxH8DJtfypecU3vw==",
+        "dependencies": {
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "Volo.Abp.Json.SystemTextJson": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "NldgQqVhl76ZYoVniSJt5yJPCjavG3Dq62cv0Fw4h9xfNs5xVfkV6Eiayb7d1/MkWMBAHgv6Bi4csgahIzwdew==",
+        "dependencies": {
+          "Volo.Abp.Data": "10.3.0",
+          "Volo.Abp.Json.Abstractions": "10.3.0",
+          "Volo.Abp.Timing": "10.3.0"
+        }
+      },
+      "Volo.Abp.Localization": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "mnzOeCfm6i6iYwYpNQocKinJJT0r+kZ58FqapqFUmwYAewEc3C/lsgpmuCvLYhcdO47f4r5ZFl46IIUdiHPB7w==",
+        "dependencies": {
+          "Volo.Abp.Localization.Abstractions": "10.3.0",
+          "Volo.Abp.Settings": "10.3.0",
+          "Volo.Abp.Threading": "10.3.0",
+          "Volo.Abp.VirtualFileSystem": "10.3.0"
+        }
+      },
+      "Volo.Abp.Localization.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "2jOzHUUi2c8/LwY2LtIqAHVTb+M4Z4NhpWNl2pBCccLKuSBQ6IQGZjCib1mb1HkCqB1QnWXgpVdLPixxDlR36Q==",
+        "dependencies": {
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "Volo.Abp.MultiTenancy": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "4nVJycJKC6kC+HedrvOsySC4bCIGq2ALDpsOi57+X5ZypqIYj7GQWW2ervqZ2bwy/sqYnaSgqbhRIxnw6V3hfA==",
+        "dependencies": {
+          "Volo.Abp.Data": "10.3.0",
+          "Volo.Abp.EventBus.Abstractions": "10.3.0",
+          "Volo.Abp.MultiTenancy.Abstractions": "10.3.0",
+          "Volo.Abp.Security": "10.3.0",
+          "Volo.Abp.Settings": "10.3.0"
+        }
+      },
+      "Volo.Abp.MultiTenancy.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "5U3webOMi/SvE04gSfua6bgUK5h6zoOS8FRhL5HXKIccx8e6dhuxz9CFpjcO0Wo488Zpkr5csdREoSkYbb94pw==",
+        "dependencies": {
+          "Volo.Abp.Localization": "10.3.0",
+          "Volo.Abp.VirtualFileSystem": "10.3.0"
+        }
+      },
+      "Volo.Abp.ObjectExtending": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "VQISRBshT6/bul1KPbyhMD+ij1wYdXryLYOQare2qbP0jm7RBcyNuOJoG4HdugXOYMe+ZYWUbKr+4rIWxI4ELg==",
+        "dependencies": {
+          "Volo.Abp.Localization.Abstractions": "10.3.0",
+          "Volo.Abp.Validation.Abstractions": "10.3.0"
+        }
+      },
+      "Volo.Abp.ObjectMapping": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "BTJSFSUgOE2SPnCSajkAJw5LdbyUDdDplp7+qGAwycV32CbkEi2P2AmqvSKGbA3sG/Wkeuq7J1TbeOaqWi3Z3g==",
+        "dependencies": {
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "Volo.Abp.Security": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "s2kzMqvrs6rgvj4bjO8vjZHjrFtfJUuczm/crixdPk2iWXKqdNW/iOQRHyyboEVUxxAEjuub1IrTw31LfPTSqg==",
+        "dependencies": {
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "Volo.Abp.Serialization": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "WP+PDxpTF5vXT6MzMbjQWVZSqMd+2+w8HjwMNrBxt/HP9VmHsuZ7LBjeAtH87E3ACe2x1TuDNwikdQY0srtfrA==",
+        "dependencies": {
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "Volo.Abp.Settings": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "fos46XRloJdUO8zn3e22De5TY52uQlBaG1tzY4eEOiZTT+wyzsTaW6ixRz+v5mobc6zFl+wZ07dG66q2v3Cj8g==",
+        "dependencies": {
+          "Volo.Abp.Data": "10.3.0",
+          "Volo.Abp.Localization.Abstractions": "10.3.0",
+          "Volo.Abp.Security": "10.3.0"
+        }
+      },
+      "Volo.Abp.Specifications": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "Ve9zjzbYnkXduuk8sKh8S3AFQiItkpm1EP0jXzaj39IfIfTud0YDkK1k7l0wykVAu7nKgGaheh7Vk7HbV8IxHw==",
+        "dependencies": {
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "Volo.Abp.Threading": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "iGHfP/lG2eQVCNOcE4meueMByYovrYKVvrVw4mOOVyMATyLefXq2SoauWwc0JNIESW5pBb7RvylsLBhyF8WjTA==",
+        "dependencies": {
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "Volo.Abp.Timing": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "ZJTGSOWW52k2yD2kp1HDOh3P2ljs+ierP3d/NIAUlwutOgFhg8Wnn59mEketyOOHpYkh12K9WwWTld+t3Lqytw==",
+        "dependencies": {
+          "TimeZoneConverter": "7.2.0",
+          "Volo.Abp.Localization": "10.3.0",
+          "Volo.Abp.Settings": "10.3.0"
+        }
+      },
+      "Volo.Abp.Uow": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "mvrMLyT7HJV7DmXpXM+UuzINuqVEsJl56awv1aX1Rve7xIVV5THGm/Hmcv43/MVFzd6SXCQ8xYS8M3cNPJC6Zw==",
+        "dependencies": {
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "Volo.Abp.Validation": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "aRYSDvVFIoPPpdt1Dhwfok4BQyp6gGWM5YTV6VmzRcD1YOZXPIuW4JbCui0Wl+ts1/sJA/stR/3poWd1o20OkQ==",
+        "dependencies": {
+          "Volo.Abp.Localization": "10.3.0",
+          "Volo.Abp.Validation.Abstractions": "10.3.0"
+        }
+      },
+      "Volo.Abp.Validation.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "gnu6KXfKUMS616IGDbIUBmD7Ff3iW1h/FiuvLJINofMoLefE52ufhIaXCyFJENEjfIyjjyPgH12dpV4hv2KXNw==",
+        "dependencies": {
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "Volo.Abp.VirtualFileSystem": {
+        "type": "Transitive",
+        "resolved": "10.3.0",
+        "contentHash": "dKUG5PO8a47yFDq1166ejMPZ1J6vbdcVAlk71xh0cV1d66XtT6Jko712qREfrCAONy3BK5WHG9aLyGPlArTYuw==",
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Embedded": "10.0.2",
+          "Volo.Abp.Core": "10.3.0"
+        }
+      },
+      "mes.application.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Mes.Domain.Shared": "[1.0.0, )",
+          "Volo.Abp.Authorization": "[10.3.0, )",
+          "Volo.Abp.Ddd.Application.Contracts": "[10.3.0, )"
+        }
+      },
+      "mes.domain": {
+        "type": "Project",
+        "dependencies": {
+          "Mes.Domain.Shared": "[1.0.0, )",
+          "Volo.Abp.Ddd.Domain": "[10.3.0, )"
+        }
+      },
+      "mes.domain.shared": {
+        "type": "Project",
+        "dependencies": {
+          "Volo.Abp.Ddd.Domain.Shared": "[10.3.0, )"
+        }
+      }
+    }
+  }
+}

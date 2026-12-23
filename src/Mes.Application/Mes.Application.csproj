@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Mes.Application.Contracts/Mes.Application.Contracts.csproj"/>
+    <PackageReference Include="Volo.Abp.Ddd.Application" Version="10.3.0"/>
+    <FrameworkReference Include="Microsoft.AspNetCore.App"/><ProjectReference Include="../Mes.Domain/Mes.Domain.csproj"/>
+  </ItemGroup>
+</Project>

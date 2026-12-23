@@ -1,0 +1,10 @@
+import {createApp} from 'vue'
+import App from './App.vue'
+import router from './router'
+import ElementPlus from 'element-plus'
+import zh from 'element-plus/es/locale/lang/zh-cn'
+import './style.css'
+import 'element-plus/dist/index.css'
+import './shell.css'
+createApp(App).use(router).use(ElementPlus,{locale:zh}).mount('#app')
+import './design.css'

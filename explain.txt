@@ -1,0 +1,38 @@
+BEGIN
+SELECT 100000
+ANALYZE
+                                                     QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1847.76..1847.79 rows=10 width=16) (actual time=11.174..11.177 rows=10 loops=1)
+   Buffers: local hit=576
+   ->  Sort  (cost=1847.76..1850.28 rows=1007 width=16) (actual time=11.160..11.161 rows=10 loops=1)
+         Sort Key: created DESC, id DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: local hit=576
+         ->  Seq Scan on bench  (cost=0.00..1826.00 rows=1007 width=16) (actual time=0.016..8.807 rows=1000 loops=1)
+               Filter: (tenant = 5)
+               Rows Removed by Filter: 99000
+               Buffers: local hit=576
+ Planning:
+   Buffers: shared hit=31
+ Planning Time: 2.744 ms
+ Execution Time: 11.258 ms
+(14 rows)
+
+CREATE INDEX
+ANALYZE
+                                                                     QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..22.33 rows=10 width=16) (actual time=0.085..0.093 rows=10 loops=1)
+   Buffers: local hit=6 read=3
+   ->  Index Only Scan using bench_tenant_created_id_idx on bench  (cost=0.42..2169.45 rows=990 width=16) (actual time=0.083..0.090 rows=10 loops=1)
+         Index Cond: (tenant = 5)
+         Heap Fetches: 10
+         Buffers: local hit=6 read=3
+ Planning:
+   Buffers: shared hit=13, local read=1
+ Planning Time: 0.448 ms
+ Execution Time: 0.174 ms
+(10 rows)
+
+ROLLBACK

@@ -1,0 +1,7 @@
+bin/
+obj/
+.local/
+*.user
+web/node_modules/
+wwwroot/
+__pycache__/

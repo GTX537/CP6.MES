@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../Mes.HttpApi/Mes.HttpApi.csproj"/>
+    <ProjectReference Include="../Mes.Application/Mes.Application.csproj"/>
+    <ProjectReference Include="../Mes.EntityFrameworkCore/Mes.EntityFrameworkCore.csproj"/>
+    <PackageReference Include="Volo.Abp.AspNetCore.Mvc" Version="10.3.0" />
+    <PackageReference Include="Volo.Abp.Identity.AspNetCore" Version="10.3.0"/>
+    <PackageReference Include="Microsoft.OpenApi" Version="2.13.1"/>
+    <PackageReference Include="Volo.Abp.Swashbuckle" Version="10.3.0"/>
+    <PackageReference Include="Volo.Abp.Autofac" Version="10.3.0" />
+  </ItemGroup>
+</Project>
